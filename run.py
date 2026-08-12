@@ -31,8 +31,8 @@ if (not args.working_dir):
 dataset_dir = "~/nns/"
 
 transform_mnist = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.5,), (0.5,))]) # (0.1307,), (0.3081,) mean, std of the data, known
-mnist_train = datasets.MNIST(root=dataset_dir+'mnist/', train=True, download=True, transform=transform_mnist)
-mnist_test = datasets.MNIST(root=dataset_dir+'mnist/', train=False, download=True, transform=transform_mnist)
+mnist_train = datasets.FashionMNIST(root=dataset_dir+'fashionmnist/', train=True, download=True, transform=transform_mnist)
+mnist_test = datasets.FashionMNIST(root=dataset_dir+'fashionmnist/', train=False, download=True, transform=transform_mnist)
 test_loader = torch.utils.data.DataLoader(mnist_test)
 
 device = torch.device('cuda:0' if torch.cuda.is_available() else "cpu")
@@ -86,7 +86,7 @@ def train():
         total_train_loss.append(train_loss)
         torch.save(model.state_dict(), args.working_dir+'vit.pt')
     whole_end_time = time.time()
-    print(f"total time taken: {whole_end_time - whole_start_time}")
+    print(f"total time taken: {datetime.timedelta(seconds=(whole_end_time - whole_start_time))}")
 
 def test():
     model.eval()
@@ -141,9 +141,11 @@ if (args.test):
 try:
     train()
     test()
-    writer = csv.writer(args.working_dir + "loss.csv")
+    writer = csv.writer(open(args.working_dir + "loss.csv", 'w'))
     for epoch, loss in enumerate(total_train_loss):
         writer.writerow([epoch + 1, loss])
 except KeyboardInterrupt:
-    debug()
-
+#    debug()
+    writer = csv.writer(open(args.working_dir + "loss.csv", 'w'))
+    for epoch, loss in enumerate(total_train_loss):
+        writer.writerow([epoch + 1, loss])
